@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { renderPdfPageToCanvas, cropPercentToCardCanvas } from '../utils/pdfRenderer';
+import { createA4CardsPdf } from '../utils/a4CardExport';
 import { SHOP_CONFIG } from '../config/shopConfig';
 
 const PVC_STORAGE_PREFIX = 'mnc_pvc_card_calibration_v35_';
@@ -205,6 +206,9 @@ export default function PvcIdCardMaker() {
 
   const [rawPair, setRawPair] = useState(null);
   const [cardPair, setCardPair] = useState(null);
+  const [a4PdfUrl, setA4PdfUrl] = useState('');
+  const [a4PdfName, setA4PdfName] = useState('card_A4.pdf');
+  const [a4Tab, setA4Tab] = useState('file-1');
 
   const isAadhaarMode = selectedPreset === 'eaadhaar';
   const isVoterMode = selectedPreset === 'voterId';
@@ -335,6 +339,46 @@ export default function PvcIdCardMaker() {
     const link = document.createElement('a');
     link.href = side === 'front' ? cardPair.frontUrl : cardPair.backUrl;
     link.download = `${cardPair.name}_${side}_${cardPair.dpi}dpi.png`;
+    link.click();
+  };
+
+  useEffect(() => {
+    if (!cardPair) {
+      setA4PdfUrl('');
+      return undefined;
+    }
+
+    let cancelled = false;
+    let createdUrl = '';
+
+    (async () => {
+      try {
+        const bytes = await createA4CardsPdf(
+          [{ frontDataUrl: cardPair.frontUrl, backDataUrl: cardPair.backUrl }],
+          { widthMm: cardPair.widthMm, heightMm: cardPair.heightMm },
+          { setsPerPage: 4, gapMm: 2, topPaddingMm: 3 }
+        );
+        if (cancelled) return;
+        createdUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+        setA4PdfUrl(createdUrl);
+        setA4PdfName(`${cardPair.name}_A4.pdf`);
+        setA4Tab('file-1');
+      } catch {
+        if (!cancelled) setA4PdfUrl('');
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      if (createdUrl) URL.revokeObjectURL(createdUrl);
+    };
+  }, [cardPair]);
+
+  const downloadA4Pdf = () => {
+    if (!a4PdfUrl) return;
+    const link = document.createElement('a');
+    link.href = a4PdfUrl;
+    link.download = a4PdfName;
     link.click();
   };
 
@@ -650,6 +694,41 @@ export default function PvcIdCardMaker() {
             <div className="mnc-pvc-card-box">
               <img src={cardPair.backUrl} alt="Card Back" className="cr80-card-img" />
             </div>
+          </div>
+        </div>
+      )}
+
+      {cardPair && a4PdfUrl && (
+        <div className="mnc-card mnc-mt-20">
+          <div className="mnc-row-between">
+            <div>
+              <h3>3. A4 size PDF</h3>
+              <p className="mnc-muted">This is A4 size page. This page might not work for PVC card.</p>
+            </div>
+            <button type="button" className="mnc-btn mnc-btn-primary" onClick={downloadA4Pdf}>
+              Download A4 PDF
+            </button>
+          </div>
+
+          <div className="mnc-preset-row" style={{ marginTop: '10px', justifyContent: 'flex-start' }}>
+            <button
+              type="button"
+              className={`mnc-btn ${a4Tab === 'file-1' ? 'mnc-btn-primary' : 'mnc-btn-ghost'}`}
+              onClick={() => setA4Tab('file-1')}
+            >
+              File 1
+            </button>
+            <button
+              type="button"
+              className={`mnc-btn ${a4Tab === 'common' ? 'mnc-btn-primary' : 'mnc-btn-ghost'}`}
+              onClick={() => setA4Tab('common')}
+            >
+              Common A4
+            </button>
+          </div>
+
+          <div className="mnc-a4-pdf-frame">
+            <iframe src={a4PdfUrl} title="A4 size PDF preview" />
           </div>
         </div>
       )}
