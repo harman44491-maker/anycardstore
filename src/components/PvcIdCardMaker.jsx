@@ -185,8 +185,8 @@ export default function PvcIdCardMaker() {
   const [pdfPassword, setPdfPassword] = useState('');
   const [selectedPreset, setSelectedPreset] = useState('eaadhaar');
   const [layoutMode, setLayoutMode] = useState('a4');
-  // Shows 75% label while rendering at 125% visual display scale on screen
-  const [previewZoom, setPreviewZoom] = useState(0.75);
+  // Preview zoom maps 1:1 to on-screen scale (100% = 90 x 60 mm at 96 DPI)
+  const [previewZoom, setPreviewZoom] = useState(0.8);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -218,9 +218,6 @@ export default function PvcIdCardMaker() {
       ? COMPACT_CARD_SPEC
       : SHOP_CONFIG.cr80CardSpec;
   const outputDpi = isAadhaarMode ? AADHAAR_OUTPUT_DPI : isVoterMode ? COMPACT_300_DPI : 300;
-
-  // Map 75% indicator to 125% visual display (1.25 / 0.75 = 1.6667x)
-  const effectiveDisplayScale = +(previewZoom * (1.25 / 0.75)).toFixed(3);
 
   useEffect(() => {
     try {
@@ -397,9 +394,6 @@ export default function PvcIdCardMaker() {
           justify-content: center !important;
           align-items: flex-start !important;
           gap: 2mm !important;
-          transform: scale(var(--mnc-display-scale, 1.25));
-          transform-origin: top center;
-          transition: transform 0.15s ease;
         }
 
         .mnc-pvc-print-only-stage .cr80-card-img,
@@ -479,7 +473,7 @@ export default function PvcIdCardMaker() {
 
       <div className="mnc-privacy-banner">
         <span>
-          🔒 <strong>100% Local Processing:</strong> High-DPI Clear Print ({outputDpi} DPI) | 75% Zoom = 125% Display | Card: 90 × 60 mm, Gap: 2mm, Top: 3mm, L/R: 5mm.
+          🔒 <strong>100% Local Processing:</strong> High-DPI Clear Print ({outputDpi} DPI) | Preview Zoom: {Math.round(previewZoom * 100)}% | Card: 90 × 60 mm, Gap: 2mm, Top: 3mm, L/R: 5mm.
         </span>
       </div>
 
@@ -593,8 +587,8 @@ export default function PvcIdCardMaker() {
                 <button
                   type="button"
                   className="mnc-btn mnc-btn-ghost"
-                  disabled={previewZoom <= 0.5}
-                  onClick={() => setPreviewZoom((zoom) => Math.max(0.5, +(zoom - 0.25).toFixed(2)))}
+                  disabled={previewZoom <= 0.4}
+                  onClick={() => setPreviewZoom((zoom) => Math.max(0.4, +(zoom - 0.1).toFixed(2)))}
                 >
                   −
                 </button>
@@ -603,7 +597,7 @@ export default function PvcIdCardMaker() {
                   type="button"
                   className="mnc-btn mnc-btn-ghost"
                   disabled={previewZoom >= 1.5}
-                  onClick={() => setPreviewZoom((zoom) => Math.min(1.5, +(zoom + 0.25).toFixed(2)))}
+                  onClick={() => setPreviewZoom((zoom) => Math.min(1.5, +(zoom + 0.1).toFixed(2)))}
                 >
                   +
                 </button>
@@ -684,7 +678,6 @@ export default function PvcIdCardMaker() {
             className={`mnc-pvc-stage ${layoutMode} pvc-preview-zoom ${layoutMode === 'a4' ? 'a4-preview-zoom' : ''} printable-sheet mnc-pvc-print-only-stage`}
             style={{
               '--pvc-preview-zoom': previewZoom,
-              '--mnc-display-scale': effectiveDisplayScale,
               marginTop: '3mm',
               marginLeft: '5mm',
               marginRight: '5mm',
