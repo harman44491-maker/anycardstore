@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PDFDocument } from 'pdf-lib';
-import { createA4CardsPdf, createA4CardPdf, A4_PAGE_MM } from '../src/utils/a4CardExport.js';
+import { createA4CardsPdf, createA4CardPdf } from '../src/utils/a4CardExport.js';
 
 const ONE_PIXEL_PNG_DATA_URL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=';
@@ -18,8 +18,8 @@ test('A4 card PDF uses A4 portrait pages with 4 sets per page', async () => {
   const bytes = await createA4CardsPdf([1, 2, 3, 4, 5].map(makeCard), CARD_SPEC);
   const pdf = await PDFDocument.load(bytes);
   const pages = pdf.getPages();
-  const expectedWidth = (A4_PAGE_MM.width * 72) / 25.4;
-  const expectedHeight = (A4_PAGE_MM.height * 72) / 25.4;
+  const expectedWidth = 2480;
+  const expectedHeight = 3508;
 
   assert.equal(pages.length, 2);
   for (const page of pages) {
