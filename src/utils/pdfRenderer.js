@@ -44,6 +44,76 @@ export async function renderPdfPageToCanvas(file, scale = 3, password = '', page
   return canvas;
 }
 
+/**
+ * Render only a percentage crop region of a PDF page directly at the requested
+ * output pixel size. Avoids allocating a huge full-page canvas for high-DPI
+ * exports (e.g. 1200 DPI Aadhaar card crops from an A4 page).
+ */
+export async function renderPdfRegionToCanvas(
+  file,
+  rectPercent,
+  outWidth,
+  outHeight,
+  password = '',
+  pageNumber = 1
+) {
+  if (!Number.isInteger(pageNumber) || pageNumber < 1) {
+    throw new RangeError('PDF page number must be a positive integer.');
+  }
+  if (!outWidth || !outHeight || outWidth < 1 || outHeight < 1) {
+    throw new RangeError('Output dimensions must be positive.');
+  }
+
+  const buffer = await file.arrayBuffer();
+  const loadingTask = pdfjsLib.getDocument({
+    data: buffer,
+    password: password || undefined,
+  });
+
+  let pdf;
+  try {
+    pdf = await loadingTask.promise;
+    if (pageNumber > pdf.numPages) {
+      throw new RangeError(`PDF has only ${pdf.numPages} page(s).`);
+    }
+
+    const page = await pdf.getPage(pageNumber);
+    const baseViewport = page.getViewport({ scale: 1 });
+    const { x, y, w, h } = rectPercent;
+    const cropX = (x / 100) * baseViewport.width;
+    const cropY = (y / 100) * baseViewport.height;
+    const cropW = (w / 100) * baseViewport.width;
+    const cropH = (h / 100) * baseViewport.height;
+    if (cropW <= 0 || cropH <= 0) {
+      throw new RangeError('Crop region must have positive width and height.');
+    }
+
+    const scaleX = outWidth / cropW;
+    const scaleY = outHeight / cropH;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = outWidth;
+    canvas.height = outHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, outWidth, outHeight);
+
+    await page.render({
+      canvasContext: ctx,
+      viewport: baseViewport,
+      transform: [scaleX, 0, 0, scaleY, -cropX * scaleX, -cropY * scaleY],
+    }).promise;
+
+    return canvas;
+  } finally {
+    if (pdf) {
+      await pdf.destroy();
+    } else {
+      await loadingTask.destroy();
+    }
+  }
+}
+
 export async function renderPdfPagesToCanvas(file, scale = 3, password = '') {
   const buffer = await file.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({

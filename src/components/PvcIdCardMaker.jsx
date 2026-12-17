@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { renderPdfPageToCanvas, cropPercentToCardCanvas } from '../utils/pdfRenderer';
+import { renderPdfRegionToCanvas } from '../utils/pdfRenderer';
 import { createA4CardsPdf } from '../utils/a4CardExport';
 import { SHOP_CONFIG } from '../config/shopConfig';
 
 const PVC_STORAGE_PREFIX = 'mnc_pvc_card_calibration_v35_';
 
-const AADHAAR_OUTPUT_DPI = 600;
+const AADHAAR_OUTPUT_DPI = 1200;
 const AADHAAR_CARD_SPEC = {
   widthMm: 85.6,
   heightMm: 54.0,
@@ -259,20 +259,24 @@ export default function PvcIdCardMaker() {
 
     try {
       const { pxWidth, pxHeight } = outputSpec;
-      const pageCanvas = await renderPdfPageToCanvas(pdfFile, outputSpec.renderScale, pdfPassword.trim());
+      const password = pdfPassword.trim();
 
-      const frontUrl = cropPercentToCardCanvas(
-        pageCanvas,
+      const frontCanvas = await renderPdfRegionToCanvas(
+        pdfFile,
         { x: crop.frontX, y: crop.y, w: crop.w, h: crop.h },
         pxWidth,
-        pxHeight
+        pxHeight,
+        password
       );
-      const backUrl = cropPercentToCardCanvas(
-        pageCanvas,
+      const backCanvas = await renderPdfRegionToCanvas(
+        pdfFile,
         { x: crop.backX, y: crop.y, w: crop.w, h: crop.h },
         pxWidth,
-        pxHeight
+        pxHeight,
+        password
       );
+      const frontUrl = frontCanvas.toDataURL('image/png');
+      const backUrl = backCanvas.toDataURL('image/png');
 
       setRawPair({
         name: pdfFile.name.replace(/\.pdf$/i, ''),

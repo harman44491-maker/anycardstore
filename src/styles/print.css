@@ -83,7 +83,7 @@
   .ayushman-print-sheet {
     display: grid !important;
     grid-template-columns: 1fr !important;
-    grid-auto-rows: 59mm !important;
+    grid-auto-rows: 60mm !important;
     row-gap: 2mm !important;
     column-gap: 0 !important;
     align-content: start !important;
@@ -107,9 +107,9 @@
 
   .ayushman-print-sheet .mnc-card-pair {
     display: flex !important;
-    width: 180mm !important;
-    height: 59mm !important;
-    min-height: 59mm !important;
+    width: 182mm !important;
+    height: 60mm !important;
+    min-height: 60mm !important;
     flex-wrap: nowrap !important;
     gap: 2mm !important;
     margin: 0 !important;
@@ -119,10 +119,10 @@
   }
 
   .ayushman-print-sheet .cr80-card-img {
-    width: 89mm !important;
-    height: 59mm !important;
+    width: 90mm !important;
+    height: 60mm !important;
     max-width: none !important;
-    flex: 0 0 89mm !important;
+    flex: 0 0 90mm !important;
     border: 0 !important;
     border-radius: 0 !important;
     object-fit: fill !important;

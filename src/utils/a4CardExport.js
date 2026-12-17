@@ -23,7 +23,7 @@ function dataUrlToBytes(dataUrl) {
 
 /**
  * Build an A4 portrait PDF with card sets (front + back side by side).
- * Each row = 89mm front, 2mm gap, 89mm back, centered horizontally, starting
+ * Each row = 90mm front, 2mm gap, 90mm back, centered horizontally, starting
  * 4mm from the top. Up to 4 sets fit on one A4 page.
  */
 export async function createA4CardsPdf(cards, cardSpec, layout = {}) {

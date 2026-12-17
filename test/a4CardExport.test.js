@@ -6,7 +6,7 @@ import { createA4CardsPdf, createA4CardPdf, A4_PAGE_MM } from '../src/utils/a4Ca
 const ONE_PIXEL_PNG_DATA_URL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=';
 
-const CARD_SPEC = { widthMm: 89, heightMm: 59 };
+const CARD_SPEC = { widthMm: 90, heightMm: 60 };
 const makeCard = (index) => ({
   id: `card-${index}`,
   name: `card-${index}`,
