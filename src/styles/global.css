@@ -503,6 +503,7 @@ body {
   background: #fff;
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
   overflow: hidden;
+  zoom: 0.55;
 }
 
 .ayushman-print-sheet:not(:last-child) {

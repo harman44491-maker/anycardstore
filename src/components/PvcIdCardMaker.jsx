@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { renderPdfRegionToCanvas } from '../utils/pdfRenderer';
 import { createA4CardsPdf } from '../utils/a4CardExport';
 import { SHOP_CONFIG } from '../config/shopConfig';
@@ -185,8 +185,8 @@ export default function PvcIdCardMaker() {
   const [pdfPassword, setPdfPassword] = useState('');
   const [selectedPreset, setSelectedPreset] = useState('eaadhaar');
   const [layoutMode, setLayoutMode] = useState('a4');
-  // Preview zoom maps 1:1 to on-screen scale (100% = 90 x 60 mm at 96 DPI)
-  const [previewZoom, setPreviewZoom] = useState(0.8);
+  // Fixed preview scale (idcard.store style)
+  const previewZoom = 1;
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -473,7 +473,7 @@ export default function PvcIdCardMaker() {
 
       <div className="mnc-privacy-banner">
         <span>
-          🔒 <strong>100% Local Processing:</strong> High-DPI Clear Print ({outputDpi} DPI) | Preview Zoom: {Math.round(previewZoom * 100)}% | Card: 90 × 60 mm, Gap: 2mm, Top: 3mm, L/R: 5mm.
+            <strong>100% Local Processing:</strong> High-DPI Clear Print ({outputDpi} DPI) | Card: 90 x 60 mm, Gap: 2mm, Top: 3mm, L/R: 5mm.
         </span>
       </div>
 
@@ -523,7 +523,7 @@ export default function PvcIdCardMaker() {
               onChange={(e) => setLayoutMode(e.target.value)}
               style={{ padding: '6px 8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
             >
-              <option value="a4">A4 Sheet (90 × 60 mm)</option>
+              <option value="a4">A4 Sheet (90 Ã— 60 mm)</option>
               <option value="tray">PVC Card Tray (Epson L805/L8050)</option>
             </select>
           </div>
@@ -531,7 +531,7 @@ export default function PvcIdCardMaker() {
 
         <div className="mnc-yellow-calibration">
           <div className="mnc-calib-header">
-            <strong>🎯 Crop Calibration Bar (% of PDF Page) — Auto-Saved:</strong>
+            <strong>ðŸŽ¯ Crop Calibration Bar (% of PDF Page) â€” Auto-Saved:</strong>
           </div>
           <div className="mnc-calib-inputs">
             <label>
@@ -562,13 +562,13 @@ export default function PvcIdCardMaker() {
 
         {errorMsg && (
           <p style={{ color: '#dc2626', fontSize: '13px', fontWeight: 600, marginTop: '10px' }}>
-            ⚠️ {errorMsg}
+            âš ï¸ {errorMsg}
           </p>
         )}
 
         <div style={{ marginTop: '16px' }}>
           <button type="button" className="mnc-btn mnc-btn-primary" disabled={loading} onClick={handleExtract}>
-            {loading ? `⏳ Rendering & Cropping (${outputDpi} DPI)...` : '⚡ Extract Front & Back Card'}
+            {loading ? `â³ Rendering & Cropping (${outputDpi} DPI)...` : 'âš¡ Extract Front & Back Card'}
           </button>
         </div>
       </div>
@@ -579,37 +579,18 @@ export default function PvcIdCardMaker() {
             <div>
               <h3>2. Card Preview ({layoutMode === 'tray' ? 'PVC Tray Alignment' : 'A4 Print Layout'})</h3>
               <p className="mnc-muted">
-                Card Size: {cardPair.widthMm}mm × {cardPair.heightMm}mm @ {cardPair.dpi} DPI | Gap: 2mm | Top: 3mm | L/R: 5mm
+                Card Size: {cardPair.widthMm}mm Ã— {cardPair.heightMm}mm @ {cardPair.dpi} DPI | Gap: 2mm | Top: 3mm | L/R: 5mm
               </p>
             </div>
             <div className="mnc-preset-row">
-              <div className="pvc-preview-zoom-controls" aria-label="Preview zoom controls">
-                <button
-                  type="button"
-                  className="mnc-btn mnc-btn-ghost"
-                  disabled={previewZoom <= 0.4}
-                  onClick={() => setPreviewZoom((zoom) => Math.max(0.4, +(zoom - 0.1).toFixed(2)))}
-                >
-                  −
-                </button>
-                <span>{Math.round(previewZoom * 100)}%</span>
-                <button
-                  type="button"
-                  className="mnc-btn mnc-btn-ghost"
-                  disabled={previewZoom >= 1.5}
-                  onClick={() => setPreviewZoom((zoom) => Math.min(1.5, +(zoom + 0.1).toFixed(2)))}
-                >
-                  +
-                </button>
-              </div>
               <button type="button" className="mnc-btn mnc-btn-ghost" onClick={() => downloadSide('front')}>
-                ⬇ Front PNG
+                â¬‡ Front PNG
               </button>
               <button type="button" className="mnc-btn mnc-btn-ghost" onClick={() => downloadSide('back')}>
-                ⬇ Back PNG
+                â¬‡ Back PNG
               </button>
               <button type="button" className="mnc-btn mnc-btn-success" onClick={() => window.print()}>
-                🖨️ Print Card
+                ðŸ–¨ï¸ Print Card
               </button>
             </div>
           </div>
@@ -732,3 +713,4 @@ export default function PvcIdCardMaker() {
     </section>
   );
 }
+
