@@ -216,3 +216,15 @@ export function fitCanvasToCardCanvas(sourceCanvas, outWidth, outHeight) {
 
   return target.toDataURL('image/png');
 }
+
+
+export function stretchCanvasToCardCanvas(sourceCanvas, outWidth, outHeight) {
+  const target = document.createElement('canvas');
+  target.width = outWidth;
+  target.height = outHeight;
+  const ctx = target.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, outWidth, outHeight);
+  ctx.drawImage(sourceCanvas, 0, 0, sourceCanvas.width, sourceCanvas.height, 0, 0, outWidth, outHeight);
+  return target.toDataURL('image/png');
+}
