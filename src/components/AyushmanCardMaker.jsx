@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { renderPdfPagesToCanvas, cropPercentToCardCanvas, fitCanvasToCardCanvas } from '../utils/pdfRenderer';
+import { renderPdfPagesToCanvas, cropPercentToCardCanvas, stretchCanvasToCardCanvas } from '../utils/pdfRenderer';
 import { createA4CardsPdf } from '../utils/a4CardExport';
 
 const AYUSHMAN_CARD_SPEC = {
@@ -94,8 +94,8 @@ export default function AyushmanCardMaker() {
         let backDataUrl;
 
         if (pageCount >= 2 && pages[1]) {
-          frontDataUrl = fitCanvasToCardCanvas(pages[0], AYUSHMAN_CARD_SPEC.pxWidth, AYUSHMAN_CARD_SPEC.pxHeight);
-          backDataUrl = fitCanvasToCardCanvas(pages[1], AYUSHMAN_CARD_SPEC.pxWidth, AYUSHMAN_CARD_SPEC.pxHeight);
+          frontDataUrl = stretchCanvasToCardCanvas(pages[0], AYUSHMAN_CARD_SPEC.pxWidth, AYUSHMAN_CARD_SPEC.pxHeight);
+          backDataUrl = stretchCanvasToCardCanvas(pages[1], AYUSHMAN_CARD_SPEC.pxWidth, AYUSHMAN_CARD_SPEC.pxHeight);
         } else {
           frontDataUrl = cropPercentToCardCanvas(
             pages[0],
