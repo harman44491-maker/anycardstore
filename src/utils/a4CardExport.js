@@ -8,10 +8,10 @@ export const A4_CARD_LAYOUT = {
   topPaddingMm: 4,
 };
 
-const A4_OUTPUT_DPI = 300;
-// 300 DPI: 1 mm = 11.811 PDF units. The page is 2480 x 3508 units (A4 at
-// 300 DPI), matching idcard.store's A4 PDF so viewers open it at ~25% zoom.
-const MM_TO_PDF_UNITS = A4_OUTPUT_DPI / 25.4;
+// PDF page coordinates are points (1 inch = 72 points), not 300-DPI pixels.
+// Keep the embedded PNGs at 300 DPI, but place them at their true physical
+// millimetre dimensions on a standard A4 PDF page.
+const MM_TO_PDF_POINTS = 72 / 25.4;
 
 function dataUrlToBytes(dataUrl) {
   const commaIndex = dataUrl.indexOf(',');
@@ -25,9 +25,9 @@ function dataUrlToBytes(dataUrl) {
 }
 
 /**
- * Build an A4 portrait PDF with card sets (front + back side by side).
+ * Build a standard A4 portrait PDF with card sets (front + back side by side).
  * Each row = 90mm front, 2mm gap, 90mm back, centered horizontally, starting
- * 4mm from the top. Up to 4 sets fit on one A4 page.
+ * 4mm from the top. Up to 4 sets fit on one page.
  */
 export async function createA4CardsPdf(cards, cardSpec, layout = {}) {
   if (!cards || cards.length === 0) {
@@ -37,14 +37,14 @@ export async function createA4CardsPdf(cards, cardSpec, layout = {}) {
   const { setsPerPage, gapMm, topPaddingMm } = { ...A4_CARD_LAYOUT, ...layout };
   const pdf = await PDFDocument.create();
 
-  const pageWidth = Math.round(A4_PAGE_MM.width * MM_TO_PDF_UNITS);
-  const pageHeight = Math.round(A4_PAGE_MM.height * MM_TO_PDF_UNITS);
-  const cardWidth = cardSpec.widthMm * MM_TO_PDF_UNITS;
-  const cardHeight = cardSpec.heightMm * MM_TO_PDF_UNITS;
-  const gap = gapMm * MM_TO_PDF_UNITS;
+  const pageWidth = A4_PAGE_MM.width * MM_TO_PDF_POINTS;
+  const pageHeight = A4_PAGE_MM.height * MM_TO_PDF_POINTS;
+  const cardWidth = cardSpec.widthMm * MM_TO_PDF_POINTS;
+  const cardHeight = cardSpec.heightMm * MM_TO_PDF_POINTS;
+  const gap = gapMm * MM_TO_PDF_POINTS;
   const setWidth = cardWidth * 2 + gap;
   const startX = (pageWidth - setWidth) / 2;
-  const topPadding = topPaddingMm * MM_TO_PDF_UNITS;
+  const topPadding = topPaddingMm * MM_TO_PDF_POINTS;
   const rowStep = cardHeight + gap;
 
   for (let pageStart = 0; pageStart < cards.length; pageStart += setsPerPage) {
