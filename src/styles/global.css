@@ -485,7 +485,7 @@ body {
 
 .ayushman-preview-canvas {
   height: auto;
-  aspect-ratio: 90 / 59;
+  aspect-ratio: 90 / 57;
 }
 
 .ayushman-print-sheet {
@@ -496,7 +496,7 @@ body {
   padding: 2mm 0 0;
   display: grid;
   grid-template-columns: 1fr;
-  grid-auto-rows: 59mm;
+  grid-auto-rows: 57mm;
   row-gap: 2mm;
   column-gap: 0;
   align-content: start;
@@ -512,8 +512,8 @@ body {
 
 .ayushman-print-sheet .mnc-card-pair {
   width: 182mm;
-  height: 59mm;
-  min-height: 59mm;
+  height: 57mm;
+  min-height: 57mm;
   justify-self: center;
   flex-wrap: nowrap;
   gap: 2mm !important;
@@ -521,7 +521,7 @@ body {
 
 .ayushman-print-sheet .cr80-card-img {
   width: 90mm;
-  height: 59mm;
+  height: 57mm;
   max-width: none;
   flex: 0 0 90mm;
   border: 0;
