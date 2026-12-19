@@ -4,9 +4,9 @@ import { createA4CardsPdf } from '../utils/a4CardExport';
 
 const AYUSHMAN_CARD_SPEC = {
   widthMm: 90,
-  heightMm: 57,
+  heightMm: 59,
   pxWidth: Math.round((90 * 300) / 25.4),
-  pxHeight: Math.round((57 * 300) / 25.4),
+  pxHeight: Math.round((59 * 300) / 25.4),
   renderScale: 4.17,
 };
 
@@ -218,7 +218,7 @@ export default function AyushmanCardMaker() {
         <div className="mnc-row-between">
           <div>
             <h3>1. Upload Ayushman / Mukhya Mantri Sehat Card PDF(s)</h3>
-            <p className="mnc-muted">Ek baar mein 5 PDFs tak select karein. Har set ke Front aur Back card 90mm × 57mm size mein niklenge; 2mm gap ke saath har A4 page par 4 sets tak fit honge.</p>
+            <p className="mnc-muted">Ek baar mein 5 PDFs tak select karein. Har set ke Front aur Back card 90mm × 59mm size mein niklenge; 2mm gap ke saath har A4 page par 4 sets tak fit honge.</p>
           </div>
           <div className="mnc-preset-row">
             {Object.entries(PRESETS).map(([key, preset]) => (
@@ -278,7 +278,7 @@ export default function AyushmanCardMaker() {
         </div>
 
         <button type="button" className="mnc-btn mnc-btn-primary" disabled={loading} onClick={handleGenerate}>
-          {loading ? '⏳ Rendering 300 DPI...' : '⚡ Generate 90 × 57 mm Cards'}
+          {loading ? '⏳ Rendering 300 DPI...' : '⚡ Generate 90 × 59 mm Cards'}
         </button>
       </div>
 
@@ -286,7 +286,7 @@ export default function AyushmanCardMaker() {
         <div className="mnc-card mnc-mt-20">
           <div className="mnc-row-between">
             <div>
-              <h3>2. Front & Back Preview (90mm × 57mm)</h3>
+              <h3>2. Front & Back Preview (90mm × 59mm)</h3>
               <p className="mnc-muted">
                 Card {activeIndex + 1} of {cards.length} — <strong>{activeCard.name}</strong>
               </p>
@@ -376,7 +376,7 @@ export default function AyushmanCardMaker() {
           <div className="mnc-row-between">
             <div>
               <h3>4. A4 Print Sheets ({printSheets.length} page{printSheets.length > 1 ? 's' : ''}, {cards.length} set{cards.length > 1 ? 's' : ''})</h3>
-              <p className="mnc-muted">90mm × 57mm cards · 2mm gap between Front and Back and between sets · Up to 4 sets per A4 page. Print at 100%, with margins and headers/footers turned off.</p>
+              <p className="mnc-muted">90mm × 59mm cards · 2mm gap between Front and Back and between sets · Up to 4 sets per A4 page. Print at 100%, with margins and headers/footers turned off.</p>
             </div>
             <button type="button" className="mnc-btn mnc-btn-success" onClick={() => window.print()}>
               🖨️ Print / Save as A4 PDF
