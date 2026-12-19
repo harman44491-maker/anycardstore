@@ -3,9 +3,9 @@ import { PDFDocument } from 'pdf-lib';
 export const A4_PAGE_MM = { width: 210, height: 297 };
 
 export const A4_CARD_LAYOUT = {
-  setsPerPage: 4,
-  gapMm: 2,
-  topPaddingMm: 4,
+  setsPerPage: 5,
+  gapMm: 0.5,
+  topPaddingMm: 1,
 };
 
 // PDF page coordinates are points (1 inch = 72 points), not 300-DPI pixels.
@@ -26,8 +26,8 @@ function dataUrlToBytes(dataUrl) {
 
 /**
  * Build a standard A4 portrait PDF with card sets (front + back side by side).
- * Each row = 90mm front, 2mm gap, 90mm back, centered horizontally, starting
- * 4mm from the top. Up to 4 sets fit on one page.
+ * Each row = 90mm front, 2mm gap, 90mm back, centered horizontally. Five
+ * 58.5mm rows fit on A4 with 0.5mm row gaps and 1mm top padding.
  */
 export async function createA4CardsPdf(cards, cardSpec, layout = {}) {
   if (!cards || cards.length === 0) {
